@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071324" />
+      <stop offset="55%" stop-color="#0D223C" />
+      <stop offset="100%" stop-color="#081A2C" />
+    </linearGradient>
+    <radialGradient id="glow3" cx="38%" cy="42%" r="44%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="kraftTop3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5B473" />
+      <stop offset="100%" stop-color="#C98A42" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#bg3)" />
+  <rect width="800" height="500" fill="url(#glow3)" />
+
+  <!-- Architectural glass doorway backdrop -->
+  <g opacity="0.72">
+    <rect x="82" y="54" width="290" height="296" rx="10" fill="#0B1B31" stroke="#224068" stroke-width="2" />
+    <line x1="227" y1="54" x2="227" y2="350" stroke="#224068" stroke-width="2" />
+    <path d="M108 110 L176 74 L198 74 L130 110 Z" fill="#3B82F6" fill-opacity="0.12" />
+    <path d="M250 140 L334 94 L352 94 L268 140 Z" fill="#3B82F6" fill-opacity="0.1" />
+  </g>
+
+  <!-- Concentric verification rings behind parcel -->
+  <circle cx="240" cy="212" r="118" stroke="#10B981" stroke-opacity="0.16" stroke-width="1.5" />
+  <circle cx="240" cy="212" r="88" stroke="#10B981" stroke-opacity="0.26" stroke-width="1.5" stroke-dasharray="6 5" />
+
+  <!-- Sealed delivered kraft parcel -->
+  <g transform="translate(154, 152)">
+    <polygon points="0,42 86,4 172,42 86,80" fill="url(#kraftTop3)" stroke="#F6D5A0" stroke-width="1" />
+    <polygon points="0,42 86,80 86,170 0,132" fill="#B57630" />
+    <polygon points="86,80 172,42 172,132 86,170" fill="#8F5B22" />
+    <!-- Packing tape -->
+    <polygon points="68,12 104,28 82,38 46,22" fill="#F4E7CC" opacity="0.92" />
+    <!-- Shipping label -->
+    <polygon points="102,94 152,72 152,110 102,132" fill="#F8FAFC" />
+    <line x1="110" y1="100" x2="144" y2="84" stroke="#0B192C" stroke-width="3" />
+    <line x1="110" y1="110" x2="136" y2="98" stroke="#3B82F6" stroke-width="2.5" />
+  </g>
+
+  <!-- Emerald delivered verification badge -->
+  <g transform="translate(296, 134)">
+    <circle cx="32" cy="32" r="32" fill="#10B981" />
+    <circle cx="32" cy="32" r="28" fill="#059669" />
+    <path d="M20 32.5 L28.5 41 L45 24" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Smartphone showing 3 completed tracking timeline steps -->
+  <g transform="translate(462, 62)">
+    <rect width="234" height="304" rx="26" fill="#0B192C" stroke="#334E73" stroke-width="3" />
+    <rect x="14" y="16" width="206" height="272" rx="18" fill="#F8FAFC" />
+    <!-- Top dynamic speaker notch -->
+    <rect x="86" y="24" width="62" height="6" rx="3" fill="#CBD5E1" />
+
+    <!-- Tracking header bar -->
+    <rect x="28" y="46" width="96" height="12" rx="6" fill="#0B192C" />
+    <rect x="28" y="66" width="136" height="8" rx="4" fill="#64748B" />
+    <rect x="150" y="46" width="56" height="18" rx="6" fill="#E6F4F1" />
+    <rect x="158" y="52" width="40" height="6" rx="3" fill="#0F5132" />
+
+    <line x1="28" y1="90" x2="206" y2="90" stroke="#E2E8F0" stroke-width="1.5" />
+
+    <!-- Vertical timeline rail -->
+    <line x1="46" y1="114" x2="46" y2="236" stroke="#3B82F6" stroke-width="2.5" />
+
+    <!-- Step 1 -->
+    <circle cx="46" cy="114" r="9" fill="#0052CC" />
+    <path d="M42.5 114 L45 116.5 L50 111.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="68" y="106" width="118" height="10" rx="5" fill="#1E293B" />
+    <rect x="68" y="122" width="84" height="7" rx="3.5" fill="#94A3B8" />
+
+    <!-- Step 2 -->
+    <circle cx="46" cy="174" r="9" fill="#0052CC" />
+    <path d="M42.5 174 L45 176.5 L50 171.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="68" y="166" width="102" height="10" rx="5" fill="#1E293B" />
+    <rect x="68" y="182" width="96" height="7" rx="3.5" fill="#94A3B8" />
+
+    <!-- Step 3 (Delivered) -->
+    <circle cx="46" cy="236" r="10" fill="#10B981" />
+    <path d="M42 236 L45 239 L50.5 233" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="68" y="228" width="128" height="10" rx="5" fill="#0F5132" />
+    <rect x="68" y="244" width="90" height="7" rx="3.5" fill="#64748B" />
+  </g>
+</svg>

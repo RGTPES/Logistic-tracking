@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071324" />
+      <stop offset="60%" stop-color="#112747" />
+      <stop offset="100%" stop-color="#09192E" />
+    </linearGradient>
+    <radialGradient id="glow2" cx="65%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="headlight" x1="598" y1="246" x2="760" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky / dusk backdrop -->
+  <rect width="800" height="500" fill="url(#bg2)" />
+  <rect width="800" height="500" fill="url(#glow2)" />
+
+  <!-- Subtle city skyline silhouettes -->
+  <g fill="#0C1E38" stroke="#1B365D" stroke-width="1.5">
+    <rect x="40" y="138" width="66" height="176" rx="2" />
+    <rect x="118" y="96" width="84" height="218" rx="2" />
+    <rect x="214" y="156" width="58" height="158" rx="2" />
+    <rect x="284" y="114" width="76" height="200" rx="2" />
+    <rect x="520" y="122" width="70" height="192" rx="2" />
+    <rect x="602" y="84" width="88" height="230" rx="2" />
+    <rect x="702" y="144" width="64" height="170" rx="2" />
+  </g>
+  <!-- Lit city windows -->
+  <g fill="#3B82F6" fill-opacity="0.28">
+    <rect x="134" y="118" width="14" height="10" rx="1" />
+    <rect x="160" y="118" width="14" height="10" rx="1" />
+    <rect x="134" y="140" width="14" height="10" rx="1" />
+    <rect x="300" y="138" width="16" height="10" rx="1" />
+    <rect x="328" y="138" width="16" height="10" rx="1" />
+    <rect x="620" y="106" width="16" height="10" rx="1" />
+    <rect x="648" y="106" width="16" height="10" rx="1" />
+    <rect x="620" y="130" width="16" height="10" rx="1" />
+  </g>
+
+  <!-- Urban road surface -->
+  <rect x="0" y="302" width="800" height="198" fill="#081527" />
+  <line x1="0" y1="302" x2="800" y2="302" stroke="#24426B" stroke-width="2" />
+
+  <!-- Glowing curved delivery route above road -->
+  <path d="M74 282 C170 218, 250 182, 344 198 C420 210, 480 148, 690 148" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round" />
+  <path d="M74 282 C170 218, 250 182, 344 198 C420 210, 460 162, 520 156" stroke="#3B82F6" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Route checkpoint pins -->
+  <g>
+    <circle cx="74" cy="282" r="9" fill="#0B192C" stroke="#60A5FA" stroke-width="3" />
+    <circle cx="344" cy="198" r="10" fill="#0052CC" stroke="#93C5FD" stroke-width="3" />
+    <circle cx="690" cy="148" r="9" fill="#0B192C" stroke="#10B981" stroke-width="3" />
+  </g>
+
+  <!-- Headlight cone -->
+  <polygon points="598,252 764,230 764,296 598,274" fill="url(#headlight)" />
+
+  <!-- Speed motion trails behind van -->
+  <line x1="176" y1="226" x2="278" y2="226" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="204" y1="246" x2="278" y2="246" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" />
+  <line x1="154" y1="266" x2="278" y2="266" stroke="#60A5FA" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Compact white & signal-blue delivery van -->
+  <g transform="translate(292, 166)">
+    <!-- Shadow -->
+    <ellipse cx="155" cy="138" rx="142" ry="10" fill="#040B14" fill-opacity="0.65" />
+    <!-- Cargo box -->
+    <rect x="6" y="10" width="204" height="106" rx="10" fill="#F8FAFC" />
+    <!-- Signal blue livery stripe -->
+    <path d="M6 76 L210 76 L210 106 C210 111.5 205.5 116 200 116 L16 116 C10.5 116 6 111.5 6 106 Z" fill="#0052CC" />
+    <rect x="26" y="34" width="66" height="10" rx="5" fill="#CBD5E1" />
+    <rect x="26" y="52" width="44" height="8" rx="4" fill="#94A3B8" />
+    <!-- Parcel icon emblem on van side -->
+    <rect x="148" y="28" width="38" height="32" rx="4" fill="#D99B52" />
+    <rect x="163" y="28" width="8" height="13" fill="#F5E6C8" />
+
+    <!-- Cab -->
+    <path d="M210 34 L268 34 C282 34 294 45 299 60 L308 86 C310 92 310 100 310 108 L310 116 L210 116 Z" fill="#E2E8F0" />
+    <!-- Windshield -->
+    <path d="M222 44 L264 44 C273 44 282 51 286 62 L292 78 L222 78 Z" fill="#0B192C" />
+    <path d="M226 48 L254 48 L244 74 L226 74 Z" fill="#3B82F6" fill-opacity="0.28" />
+    <!-- Headlight -->
+    <rect x="298" y="88" width="12" height="12" rx="3" fill="#FDE68A" />
+    <!-- Bumper -->
+    <rect x="2" y="108" width="310" height="10" rx="5" fill="#1E293B" />
+
+    <!-- Wheels -->
+    <g>
+      <circle cx="66" cy="118" r="22" fill="#0F172A" stroke="#475569" stroke-width="3" />
+      <circle cx="66" cy="118" r="9" fill="#CBD5E1" />
+      <circle cx="254" cy="118" r="22" fill="#0F172A" stroke="#475569" stroke-width="3" />
+      <circle cx="254" cy="118" r="9" fill="#CBD5E1" />
+    </g>
+  </g>
+</svg>
