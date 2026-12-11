@@ -1,0 +1,44 @@
+#!/bin/sh
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+set -eu
+
+BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROPS_FILE="$BASE_DIR/.mvn/wrapper/maven-wrapper.properties"
+DIST_URL="$(grep '^distributionUrl=' "$PROPS_FILE" | cut -d'=' -f2-)"
+DIST_FILE="$(basename "$DIST_URL")"
+DIST_NAME="${DIST_FILE%-bin.zip}"
+DIST_NAME="${DIST_NAME%.zip}"
+MAVEN_USER_HOME="${MAVEN_USER_HOME:-$HOME/.m2}"
+DIST_DIR="$MAVEN_USER_HOME/wrapper/dists/$DIST_NAME/default"
+MVN_BIN="$DIST_DIR/$DIST_NAME/bin/mvn"
+
+if [ ! -x "$MVN_BIN" ]; then
+  mkdir -p "$DIST_DIR"
+  TMP_ZIP="$DIST_DIR/$DIST_FILE"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$DIST_URL" -o "$TMP_ZIP"
+  else
+    wget -q "$DIST_URL" -O "$TMP_ZIP"
+  fi
+  unzip -q "$TMP_ZIP" -d "$DIST_DIR"
+  rm -f "$TMP_ZIP"
+  chmod +x "$MVN_BIN"
+fi
+
+exec "$MVN_BIN" "$@"

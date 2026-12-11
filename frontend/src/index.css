@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F1F4F6;
+  --bg-header: #FAFBFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #ECEFF4;
+  --bg-rail: #0B192C;
+  --bg-rail-hover: #152842;
+  --border-hairline: #DCE1E8;
+  --text-primary: #0B192C;
+  --text-secondary: #3E4C5E;
+  --text-muted: #556275;
+  --accent: #3F6AD8;
+  --accent-hover: #2E57C2;
+  --accent-soft: #E0F3FF;
+  --arch-green: #3AC47D;
+  --arch-amber: #F7B924;
+  --arch-red: #D92550;
+  --arch-cyan: #16AAFF;
+  --arch-dark: #343A40;
+  --status-ok-bg: #E6F4F1;
+  --status-ok-text: #0F5132;
+  --status-warn-bg: #FEF3C7;
+  --status-warn-text: #92400E;
+  --status-err-bg: #FDE8E8;
+  --status-err-text: #9B1C1C;
+
+  --text-heading: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.type-heading {
+  font-size: var(--text-heading);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+.type-sm {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.arch-card {
+  background-color: var(--bg-surface);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(31, 53, 108, 0.08);
+  box-shadow:
+    0 0.46875rem 2.1875rem rgba(31, 53, 108, 0.03),
+    0 0.9375rem 1.40625rem rgba(31, 53, 108, 0.03),
+    0 0.25rem 0.53125rem rgba(31, 53, 108, 0.05),
+    0 0.125rem 0.1875rem rgba(31, 53, 108, 0.03);
+}
+
+.arch-header-shadow {
+  box-shadow:
+    0 0.46875rem 2.1875rem rgba(31, 53, 108, 0.03),
+    0 0.9375rem 1.40625rem rgba(31, 53, 108, 0.03),
+    0 0.25rem 0.53125rem rgba(31, 53, 108, 0.04),
+    0 0.125rem 0.1875rem rgba(31, 53, 108, 0.03);
+}
+
+.ui-transition {
+  transition-property: background-color, border-color, color, opacity, transform, width;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-transition,
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
