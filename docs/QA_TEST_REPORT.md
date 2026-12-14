@@ -6,12 +6,12 @@ Tài liệu này tổng hợp bộ kiểm thử cấp QA/Tester được lưu tr
 
 | Tầng kiểm thử | Công cụ / Framework | Số lượng Test | Kết quả | Lệnh chạy lại |
 | :--- | :--- | ---: | :--- | :--- |
-| **Backend Unit Tests (Sprint 1–6 + 3-Strike + 20 kịch bản AI)** | JUnit 5 + Mockito + `MockRestServiceServer` | 83 | **83 / 83 PASS** | `.\backend\mvnw.cmd -f .\backend\pom.xml test` |
+| **Backend Unit Tests (Sprint 1–6 + 3-Strike + Reassign + 20 kịch bản AI)** | JUnit 5 + Mockito + `MockRestServiceServer` | 85 | **85 / 85 PASS** | `.\backend\mvnw.cmd -f .\backend\pom.xml test` |
 | **Backend API Security & Contract Integration Tests** | Spring `@WebMvcTest` + `MockMvc` + Spring Security + JWT thật + `GlobalExceptionHandler` | 18 | **18 / 18 PASS** | `.\backend\mvnw.cmd -f .\backend\pom.xml test` |
-| **Frontend Unit, Service & Component Tests** | Vitest 3.2.7 + React Testing Library | 26 | **26 / 26 PASS** | `npm --prefix .\frontend test` |
-| **Frontend End-to-End User Journeys** | Vitest + React Testing Library (Full-page multi-step flows) | 4 | **4 / 4 PASS** | `npm --prefix .\frontend test` |
+| **Frontend Unit, Service & Component Tests** | Vitest 3.2.7 + React Testing Library | 30 | **30 / 30 PASS** | `npm --prefix .\frontend test` |
+| **Frontend End-to-End User Journeys** | Vitest + React Testing Library (Full-page multi-step flows) | 5 | **5 / 5 PASS** | `npm --prefix .\frontend test` |
 | **Frontend Production Type-Check & Bundle Build** | TypeScript (`tsc -b`) + Vite 6.4.6 | Build | **PASS** | `npm --prefix .\frontend run build` |
-| **Tổng cộng hệ thống** | **Backend + Frontend** | **131 tests** | **100% PASS (`Failures: 0, Errors: 0`)** | — |
+| **Tổng cộng hệ thống** | **Backend + Frontend** | **138 tests** | **100% PASS (`Failures: 0, Errors: 0`)** | — |
 
 ---
 
@@ -53,7 +53,7 @@ File: `backend/src/test/java/com/logistic/tracking/integration/OrderIncidentAiAp
 
 ## 4. Ma trận Test Case QA — Frontend End-to-End User Journeys
 
-File: `frontend/src/pages/__tests__/QaUserJourneys.test.tsx` (`4` full-page journeys)
+File: `frontend/src/pages/__tests__/QaUserJourneys.test.tsx` (`5` full-page journeys)
 
 | Mã TC | Mức ưu tiên | Luồng thao tác người dùng | Kết quả quan sát thực tế trên DOM | Trạng thái |
 | :--- | :---: | :--- | :--- | :---: |
@@ -61,3 +61,4 @@ File: `frontend/src/pages/__tests__/QaUserJourneys.test.tsx` (`4` full-page jour
 | `QA-E2E-02` | P0 | **Admin kiểm soát 3-Strike Rule**: Mở đơn `FAILED` (`LOG-20261209-0038`, `1/3`) → chọn trạng thái `Đã hoàn hàng` → kiểm tra khóa nút → tích `Khách hàng từ chối nhận dứt khoát` → xác nhận | Hiển thị nhãn `Thất bại: 1/3 lần`, hộp cảnh báo `Quy tắc 3-Strike`, nút `Cập nhật trạng thái` bị disable khi chưa tích xác nhận, bật lại ngay khi tích và chuyển đơn sang `Đã hoàn hàng` | **PASS** |
 | `QA-E2E-03` | P0 | **Shipper tác nghiệp cô lập theo tài khoản**: Mở `ShipperOrdersPage` dưới tài khoản `Trần Văn Giao` → kiểm tra không thấy đơn của tài xế khác (`LOG-20261209-0011`) → bấm 1 chạm `Giao thành công` trên đơn `LOG-20261209-0014` | Không hiển thị đơn của tài xế khác; sau 1 chạm, thông báo `Đơn LOG-20261209-0014 đã chuyển sang Giao thành công.` xuất hiện | **PASS** |
 | `QA-E2E-04` | P0 | **Khách hàng tra cứu công khai (Negative + Positive)**: Nhập mã không tồn tại `LOG-NONEXISTENT-999` → tra cứu → nhập lại mã hợp lệ `LOG-20261209-0014` → kiểm tra ẩn PII | Báo lỗi rõ ràng khi sai mã; khi đúng mã hiển thị `091****678` và `Quận 1, TP. Hồ Chí Minh`, tuyệt đối không lộ số nhà `45 Lê Lợi` | **PASS** |
+| `QA-E2E-05` | P0 | **Admin gợi ý khu vực, cảnh báo lệch quận & đổi tài xế ở `ASSIGNED`**: Mở đơn Quận 1 (`LOG-20261209-0022`) → xác nhận tài xế Quận 1 đứng đầu `[Đúng khu vực]` → chọn tài xế Quận 7 thấy cảnh báo vàng & vẫn gán tăng cường được → đổi lại cho tài xế Quận 1 khi đơn đang ở `ASSIGNED` | Gợi ý đúng tuyến; cảnh báo lệch khu vực xuất hiện khi chọn Quận 7; nút đổi tài xế khóa khi chọn trùng và mở khi chọn tài xế khác, ghi nhận lịch sử đổi tài xế | **PASS** |
