@@ -16,11 +16,11 @@ class OrderStateMachineTest {
     private final OrderStateMachine stateMachine = new OrderStateMachine();
 
     @Test
-    void canAssignShipper_allowsOnlyPendingAndFailed() {
+    void canAssignShipper_allowsPendingAssignedAndFailedOnly() {
         assertTrue(stateMachine.canAssignShipper(OrderStatus.PENDING));
+        assertTrue(stateMachine.canAssignShipper(OrderStatus.ASSIGNED));
         assertTrue(stateMachine.canAssignShipper(OrderStatus.FAILED));
 
-        assertFalse(stateMachine.canAssignShipper(OrderStatus.ASSIGNED));
         assertFalse(stateMachine.canAssignShipper(OrderStatus.PICKED_UP));
         assertFalse(stateMachine.canAssignShipper(OrderStatus.IN_TRANSIT));
         assertFalse(stateMachine.canAssignShipper(OrderStatus.DELIVERED));

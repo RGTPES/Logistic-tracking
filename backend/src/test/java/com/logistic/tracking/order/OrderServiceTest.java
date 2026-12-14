@@ -348,6 +348,64 @@ class OrderServiceTest {
         assertEquals(3, returned.deliveryAttempts());
     }
 
+    @Test
+    void assignShipper_allowsReassigningAssignedOrderToDifferentShipperAndEvictsCache() {
+        User newShipperUser = new User();
+        newShipperUser.setId(UUID.randomUUID());
+        newShipperUser.setFullName("Lê Minh Nhanh");
+        newShipperUser.setPhone("0902000002");
+        newShipperUser.setRole(UserRole.SHIPPER);
+        newShipperUser.setActive(true);
+
+        Shipper newShipper = new Shipper();
+        newShipper.setId(UUID.randomUUID());
+        newShipper.setUser(newShipperUser);
+        newShipper.setStatus(ShipperStatus.AVAILABLE);
+
+        Order order = buildOrder(OrderStatus.ASSIGNED, shipper);
+        when(orderRepository.findDetailById(order.getId())).thenReturn(Optional.of(order));
+        when(shipperRepository.findById(newShipper.getId())).thenReturn(Optional.of(newShipper));
+        when(userRepository.findById(adminUser.getId())).thenReturn(Optional.of(adminUser));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(historyRepository.save(any(OrderStatusHistory.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(historyRepository.findByOrderIdOrderByCreatedAtAsc(order.getId())).thenReturn(List.of());
+
+        OrderResponse reassigned = orderService.assignShipper(
+                order.getId(),
+                new AssignShipperRequest(newShipper.getId(), null),
+                adminPrincipal
+        );
+
+        assertEquals(OrderStatus.ASSIGNED, reassigned.status());
+        assertEquals(newShipper.getId(), reassigned.shipperId());
+        assertEquals("Lê Minh Nhanh", reassigned.shipperName());
+
+        ArgumentCaptor<OrderStatusHistory> historyCaptor = ArgumentCaptor.forClass(OrderStatusHistory.class);
+        verify(historyRepository).save(historyCaptor.capture());
+        assertEquals(OrderStatus.ASSIGNED, historyCaptor.getValue().getFromStatus());
+        assertEquals(OrderStatus.ASSIGNED, historyCaptor.getValue().getToStatus());
+        assertTrue(historyCaptor.getValue().getNote().contains("Đổi tài xế từ Nguyễn Văn Tài sang Lê Minh Nhanh"));
+        verify(trackingCacheService).evict(order.getTrackingCode());
+    }
+
+    @Test
+    void assignShipper_rejectsReassigningToSameShipper() {
+        Order order = buildOrder(OrderStatus.ASSIGNED, shipper);
+        when(orderRepository.findDetailById(order.getId())).thenReturn(Optional.of(order));
+        when(shipperRepository.findById(shipper.getId())).thenReturn(Optional.of(shipper));
+
+        AppException ex = assertThrows(AppException.class, () ->
+                orderService.assignShipper(
+                        order.getId(),
+                        new AssignShipperRequest(shipper.getId(), null),
+                        adminPrincipal
+                ));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        assertEquals("SAME_SHIPPER_ASSIGNED", ex.getErrorCode());
+        verify(orderRepository, never()).save(any());
+    }
+
     private Order buildOrder(OrderStatus status, Shipper assignedShipper) {
         Order order = new Order();
         order.setId(UUID.randomUUID());

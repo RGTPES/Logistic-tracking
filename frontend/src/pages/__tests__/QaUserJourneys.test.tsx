@@ -184,4 +184,74 @@ describe('QA End-to-End User Journeys', () => {
     expect(screen.getByText('Quận 1, TP. Hồ Chí Minh')).toBeInTheDocument();
     expect(screen.queryByText(/45 Lê Lợi/)).not.toBeInTheDocument();
   });
+
+  it('QA-E2E-05: Admin sees area suggestion + mismatch warning for Quận 1 order vs Quận 7 shipper, then reassigns on ASSIGNED', async () => {
+    seedDemoSession('ADMIN');
+
+    render(
+      <MemoryRouter initialEntries={['/orders']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/orders" element={<OrdersPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('LOG-20261209-0022')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('LOG-20261209-0022'));
+
+    const drawer = await screen.findByRole('dialog');
+    const shipperSelect = (await within(drawer).findByLabelText(
+      /Chọn tài xế đang hoạt động/i,
+    )) as HTMLSelectElement;
+
+    // Wait for shippers to load and confirm Quận 1 shipper is suggested first with [Đúng khu vực]
+    await waitFor(() => {
+      expect(shipperSelect.options.length).toBeGreaterThanOrEqual(3);
+    });
+    expect(shipperSelect.options[0].value).toBe('shp-1001');
+    expect(shipperSelect.options[0].textContent).toContain('[Đúng khu vực]');
+    expect(shipperSelect.value).toBe('shp-1001');
+
+    // Admin picks Quận 7 shipper -> amber mismatch warning appears
+    fireEvent.change(shipperSelect, { target: { value: 'shp-1002' } });
+    expect(within(drawer).getByText(/Cảnh báo lệch khu vực:/i)).toBeInTheDocument();
+
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Xác nhận phân công' }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Đã phân công tài xế Lê Minh Nhanh cho đơn LOG-20261209-0022/i),
+      ).toBeInTheDocument();
+    });
+
+    // Order is now ASSIGNED: panel turns into Reassign mode; same shipper disables submit
+    expect(
+      within(drawer).getByText(/Đổi tài xế phụ trách \(trước khi lấy hàng\)/i),
+    ).toBeInTheDocument();
+    const reassignBtn = within(drawer).getByRole('button', { name: 'Xác nhận đổi tài xế' });
+    expect(reassignBtn).toBeDisabled();
+
+    // Reassign back to Quận 1 shipper
+    const updatedSelect = within(drawer).getByLabelText(
+      /Chọn tài xế đang hoạt động/i,
+    ) as HTMLSelectElement;
+    fireEvent.change(updatedSelect, { target: { value: 'shp-1001' } });
+    await waitFor(() => {
+      expect(within(drawer).queryByText(/Cảnh báo lệch khu vực:/i)).not.toBeInTheDocument();
+    });
+    expect(reassignBtn).toBeEnabled();
+
+    fireEvent.click(reassignBtn);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Đã phân công tài xế Trần Văn Giao cho đơn LOG-20261209-0022/i),
+      ).toBeInTheDocument();
+    });
+  });
 });

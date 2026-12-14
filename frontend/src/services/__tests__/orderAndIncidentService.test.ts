@@ -182,4 +182,46 @@ describe('order, incident, and tracking services (demo mode)', () => {
       'từ chối nhận dứt khoát',
     );
   });
+
+  it('allows reassigning an ASSIGNED order to another shipper and rejects same shipper', async () => {
+    const created = await createOrder(
+      {
+        receiverName: 'Khách Quận 1',
+        receiverPhone: '0907778889',
+        receiverAddress: '10 Nguyễn Huệ',
+        district: 'Quận 1',
+        city: 'TP. Hồ Chí Minh',
+        codAmount: 0,
+      },
+      'Nguyễn Quản Trị',
+    );
+
+    await assignOrderShipper(
+      created.id,
+      { id: 'shp-1002', fullName: 'Lê Minh Nhanh', phone: '0902000002' },
+      '',
+      'Nguyễn Quản Trị',
+    );
+
+    await expect(
+      assignOrderShipper(
+        created.id,
+        { id: 'shp-1002', fullName: 'Lê Minh Nhanh', phone: '0902000002' },
+        '',
+        'Nguyễn Quản Trị',
+      ),
+    ).rejects.toThrow(/đã được phân công cho tài xế này rồi/);
+
+    const reassigned = await assignOrderShipper(
+      created.id,
+      { id: 'shp-1001', fullName: 'Trần Văn Giao', phone: '0902000001' },
+      '',
+      'Nguyễn Quản Trị',
+    );
+    expect(reassigned.status).toBe('ASSIGNED');
+    expect(reassigned.shipperName).toBe('Trần Văn Giao');
+    expect(reassigned.history[reassigned.history.length - 1].note).toContain(
+      'Đổi tài xế từ Lê Minh Nhanh sang Trần Văn Giao',
+    );
+  });
 });

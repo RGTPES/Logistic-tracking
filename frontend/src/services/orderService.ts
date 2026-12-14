@@ -623,10 +623,21 @@ export async function assignOrderShipper(
     }
     const current = list[idx];
     if (!canAssignShipper(current.status)) {
-      throw new Error('Chỉ có thể phân công tài xế cho đơn ở trạng thái Chờ phân công hoặc Giao thất bại.');
+      throw new Error(
+        'Chỉ có thể phân công hoặc đổi tài xế cho đơn ở trạng thái Chờ phân công, Đã gán tài xế hoặc Giao thất bại.',
+      );
+    }
+
+    const isReassignFromAssigned = current.status === 'ASSIGNED';
+    if (isReassignFromAssigned && current.shipperId === shipper.id) {
+      throw new Error('Đơn hàng đã được phân công cho tài xế này rồi.');
     }
 
     const now = new Date().toISOString();
+    const defaultNote = isReassignFromAssigned
+      ? `Đổi tài xế từ ${current.shipperName ?? 'tài xế cũ'} sang ${shipper.fullName}`
+      : `Phân công tài xế ${shipper.fullName}`;
+
     const updated: Order = {
       ...current,
       status: 'ASSIGNED',
@@ -640,7 +651,7 @@ export async function assignOrderShipper(
           id: `his-${Date.now()}`,
           fromStatus: current.status,
           toStatus: 'ASSIGNED',
-          note: note.trim() || `Phân công tài xế ${shipper.fullName}`,
+          note: note.trim() || defaultNote,
           changedByName: actorName,
           changedByRole: 'ADMIN',
           createdAt: now,

@@ -54,7 +54,7 @@ export function getAllowedNextStatuses(
 export const MAX_FAILED_ATTEMPTS_BEFORE_RETURN = 3;
 
 export function canAssignShipper(status: OrderStatus): boolean {
-  return status === 'PENDING' || status === 'FAILED';
+  return status === 'PENDING' || status === 'ASSIGNED' || status === 'FAILED';
 }
 
 export function canReturnOrder(

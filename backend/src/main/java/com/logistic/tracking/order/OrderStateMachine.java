@@ -54,7 +54,9 @@ public class OrderStateMachine {
     }
 
     public boolean canAssignShipper(OrderStatus currentStatus) {
-        return currentStatus == OrderStatus.PENDING || currentStatus == OrderStatus.FAILED;
+        return currentStatus == OrderStatus.PENDING
+                || currentStatus == OrderStatus.ASSIGNED
+                || currentStatus == OrderStatus.FAILED;
     }
 
     public Set<OrderStatus> getAllowedTransitions(OrderStatus fromStatus) {

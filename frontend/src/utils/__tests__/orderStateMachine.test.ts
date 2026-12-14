@@ -49,10 +49,11 @@ describe('orderStateMachine', () => {
     }
   });
 
-  it('allows shipper assignment only on PENDING and FAILED statuses', () => {
+  it('allows shipper assignment on PENDING, ASSIGNED, and FAILED statuses', () => {
     expect(canAssignShipper('PENDING')).toBe(true);
+    expect(canAssignShipper('ASSIGNED')).toBe(true);
     expect(canAssignShipper('FAILED')).toBe(true);
-    expect(canAssignShipper('ASSIGNED')).toBe(false);
+    expect(canAssignShipper('PICKED_UP')).toBe(false);
     expect(canAssignShipper('IN_TRANSIT')).toBe(false);
     expect(canAssignShipper('DELIVERED')).toBe(false);
   });

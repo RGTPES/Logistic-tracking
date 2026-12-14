@@ -133,10 +133,22 @@ public class OrderService {
             throw new AppException(
                     HttpStatus.BAD_REQUEST,
                     "INVALID_STATUS_FOR_ASSIGNMENT",
-                    "Chỉ có thể phân công shipper khi đơn ở trạng thái PENDING hoặc FAILED"
+                    "Chỉ có thể phân công shipper khi đơn ở trạng thái PENDING, ASSIGNED hoặc FAILED"
             );
         }
-        stateMachine.validateTransition(order.getStatus(), OrderStatus.ASSIGNED, principal.role());
+
+        boolean isReassignFromAssigned = order.getStatus() == OrderStatus.ASSIGNED;
+        if (isReassignFromAssigned) {
+            if (principal.role() != UserRole.ADMIN) {
+                throw new AppException(
+                        HttpStatus.FORBIDDEN,
+                        "FORBIDDEN_STATUS_TRANSITION",
+                        "Chỉ điều phối viên (ADMIN) mới có quyền đổi tài xế phụ trách"
+                );
+            }
+        } else {
+            stateMachine.validateTransition(order.getStatus(), OrderStatus.ASSIGNED, principal.role());
+        }
 
         Shipper shipper = shipperRepository.findById(request.shipperId())
                 .orElseThrow(() -> new AppException(
@@ -144,6 +156,16 @@ public class OrderService {
                         "SHIPPER_NOT_FOUND",
                         "Không tìm thấy shipper cần phân công"
                 ));
+
+        if (isReassignFromAssigned
+                && order.getShipper() != null
+                && order.getShipper().getId().equals(shipper.getId())) {
+            throw new AppException(
+                    HttpStatus.BAD_REQUEST,
+                    "SAME_SHIPPER_ASSIGNED",
+                    "Đơn hàng đã được phân công cho tài xế này rồi"
+            );
+        }
 
         if (!shipper.getUser().isActive()) {
             throw new AppException(
@@ -155,13 +177,17 @@ public class OrderService {
 
         User actor = loadUserOrThrow(principal.userId());
         OrderStatus previousStatus = order.getStatus();
+        String previousShipperName = order.getShipper() != null && order.getShipper().getUser() != null
+                ? order.getShipper().getUser().getFullName()
+                : "tài xế cũ";
         order.setShipper(shipper);
         order.setStatus(OrderStatus.ASSIGNED);
 
         Order savedOrder = orderRepository.save(order);
-        String note = StringUtils.hasText(request.note())
-                ? request.note().trim()
+        String defaultNote = isReassignFromAssigned
+                ? "Đổi tài xế từ " + previousShipperName + " sang " + shipper.getUser().getFullName()
                 : "Phân công shipper " + shipper.getUser().getFullName();
+        String note = StringUtils.hasText(request.note()) ? request.note().trim() : defaultNote;
 
         historyRepository.save(new OrderStatusHistory(
                 savedOrder,

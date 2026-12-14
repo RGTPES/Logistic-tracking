@@ -20,6 +20,7 @@ import {
   type OrderStatus,
 } from '../../types/order';
 import { SHIPPER_STATUS_LABELS, type Shipper } from '../../types/shipper';
+import { getAreaMatchLevel, sortShippersByAreaMatch } from '../../utils/shipperAreaMatch';
 import {
   MAX_FAILED_ATTEMPTS_BEFORE_RETURN,
   canAssignShipper,
@@ -132,12 +133,13 @@ export function OrderDetailDrawer({
     listShippers()
       .then((list) => {
         if (!active) return;
-        const activeShippers = list.filter((s) => s.isActive);
+        const activeShippers = sortShippersByAreaMatch(
+          list.filter((s) => s.isActive),
+          { district: order.district, city: order.city },
+        );
         setShippers(activeShippers);
         if (!order.shipperId && activeShippers.length > 0) {
-          const preferred =
-            activeShippers.find((s) => s.status === 'AVAILABLE') ?? activeShippers[0];
-          setSelectedShipperId(preferred.id);
+          setSelectedShipperId(activeShippers[0].id);
         }
       })
       .catch(() => {
@@ -162,6 +164,15 @@ export function OrderDetailDrawer({
   if (!order) return null;
 
   const statusStyle = ORDER_STATUS_COLORS[order.status];
+  const selectedShipper = shippers.find((s) => s.id === selectedShipperId) ?? null;
+  const selectedAreaMatch = selectedShipper
+    ? getAreaMatchLevel({ district: order.district, city: order.city }, selectedShipper.currentArea)
+    : 'UNKNOWN';
+  const orderAreaLabel =
+    [order.district, order.city].filter((part) => part && part.trim().length > 0).join(', ') ||
+    order.receiverAddress;
+  const isReassignFromAssigned = order.status === 'ASSIGNED';
+  const isSameShipperOnReassign = isReassignFromAssigned && selectedShipperId === order.shipperId;
 
   async function handleAssignSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -171,6 +182,10 @@ export function OrderDetailDrawer({
     const picked = shippers.find((s) => s.id === selectedShipperId);
     if (!picked) {
       setActionError('Vui lòng chọn tài xế để phân công.');
+      return;
+    }
+    if (order.status === 'ASSIGNED' && order.shipperId === picked.id) {
+      setActionError('Vui lòng chọn một tài xế khác để đổi phân công.');
       return;
     }
 
@@ -397,7 +412,11 @@ export function OrderDetailDrawer({
           {allowAssign && (
             <section className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-3">
               <h3 className="type-body font-bold text-[var(--text-primary)]">
-                {order.status === 'FAILED' ? 'Phân công tài xế giao lại' : 'Phân công tài xế'}
+                {order.status === 'FAILED'
+                  ? 'Phân công tài xế giao lại'
+                  : isReassignFromAssigned
+                    ? 'Đổi tài xế phụ trách (trước khi lấy hàng)'
+                    : 'Phân công tài xế'}
               </h3>
 
               <form onSubmit={(e) => void handleAssignSubmit(e)} className="space-y-3">
@@ -418,11 +437,18 @@ export function OrderDetailDrawer({
                       {shippers.length === 0 ? (
                         <option value="">Không có tài xế khả dụng</option>
                       ) : (
-                        shippers.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.fullName} ({SHIPPER_STATUS_LABELS[s.status]}, {s.currentArea})
-                          </option>
-                        ))
+                        shippers.map((s) => {
+                          const match = getAreaMatchLevel(
+                            { district: order.district, city: order.city },
+                            s.currentArea,
+                          );
+                          return (
+                            <option key={s.id} value={s.id}>
+                              {s.fullName} ({SHIPPER_STATUS_LABELS[s.status]}, {s.currentArea})
+                              {match === 'DISTRICT_MATCH' ? ' • [Đúng khu vực]' : ''}
+                            </option>
+                          );
+                        })
                       )}
                     </select>
                   </div>
@@ -445,17 +471,33 @@ export function OrderDetailDrawer({
                   </div>
                 </div>
 
+                {selectedShipper && selectedAreaMatch === 'MISMATCH' && (
+                  <div
+                    role="status"
+                    className="p-3 rounded-lg bg-[#FEF3C7]/75 border border-[#F7B924]/60 text-[#92400E] type-sm flex items-start gap-2"
+                  >
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Cảnh báo lệch khu vực:</strong> Đơn giao tại {orderAreaLabel}, nhưng
+                      tài xế {selectedShipper.fullName} đang phụ trách {selectedShipper.currentArea}.
+                      Vẫn có thể xác nhận nếu bạn muốn điều tăng cường.
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    disabled={assigning || shippers.length === 0}
+                    disabled={assigning || shippers.length === 0 || isSameShipperOnReassign}
                     className="px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white type-sm font-semibold disabled:opacity-60 ui-transition cursor-pointer"
                   >
                     {assigning
                       ? 'Đang phân công...'
                       : order.status === 'FAILED'
                         ? 'Xác nhận giao lại'
-                        : 'Xác nhận phân công'}
+                        : isReassignFromAssigned
+                          ? 'Xác nhận đổi tài xế'
+                          : 'Xác nhận phân công'}
                   </button>
                 </div>
               </form>
